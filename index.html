@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RWA Whitepaper & PPM Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/docx@8.2.2/build/index.umd.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .form-section {
+            display: none;
+        }
+        .form-section.active {
+            display: block;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease-in-out;
+            text-align: center;
+            cursor: pointer;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        }
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(0, 0, 0, 0.2);
+        }
+        .btn-indigo { background: linear-gradient(145deg, #6366f1, #4f46e5); }
+        .btn-green { background: linear-gradient(145deg, #22c55e, #16a34a); }
+        .btn-gray { background: linear-gradient(145deg, #6b7280, #4b5563); }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-white">RWA Document Generator</h1>
+            <p class="text-gray-400 mt-2">Create a compliant Whitepaper (EU) or PPM (US) for your RWA project.</p>
+        </header>
+
+        <!-- Jurisdiction Selection -->
+        <div id="jurisdiction-selection" class="text-center max-w-2xl mx-auto">
+            <h2 class="text-2xl font-semibold mb-6">First, select your target jurisdiction:</h2>
+            <div class="flex flex-col md:flex-row gap-6 justify-center">
+                <button onclick="selectJurisdiction('eu')" class="btn btn-indigo w-full md:w-auto">
+                    <span class="text-xl block">🇪🇺</span> European Union (MiCA)
+                </button>
+                <button onclick="selectJurisdiction('us')" class="btn btn-indigo w-full md:w-auto">
+                    <span class="text-xl block">🇺🇸</span> United States (SEC)
+                </button>
+            </div>
+        </div>
+
+        <!-- Generator App -->
+        <div id="generator-app" class="hidden">
+            <div class="bg-gray-800 p-6 md:p-8 rounded-2xl shadow-lg">
+                <div id="step-indicator" class="flex justify-between mb-8 text-sm font-medium text-gray-400"></div>
+                
+                <form id="whitepaper-form">
+                    <!-- EU Forms -->
+                    <div id="eu-form-container" class="hidden">
+                        <div id="eu-section-1" class="form-section"><h3 class="text-xl font-semibold mb-4">1. Project & Company Details</h3><div class="space-y-4"><input type="text" name="eu_projectName" placeholder="Project Name" class="w-full bg-gray-700 p-2 rounded-lg"><textarea name="eu_execSummary" placeholder="Executive Summary Introduction..." class="w-full bg-gray-700 p-2 rounded-lg h-24"></textarea><input type="text" name="eu_spvName" placeholder="SPV Full Legal Name" class="w-full bg-gray-700 p-2 rounded-lg" value="[SPV Name] S.à r.l."></div></div>
+                        <div id="eu-section-2" class="form-section"><h3 class="text-xl font-semibold mb-4">2. Asset & Offering Details</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><input type="text" name="eu_assetCounterparty" placeholder="Counterparty (e.g., FC Dynamo)" class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg"><textarea name="eu_revenueStreams" placeholder="Describe revenue streams..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-20"></textarea><input type="text" name="eu_contractTerm" placeholder="Contract Term" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="eu_offeringPeriod" placeholder="Offering Period (e.g., Start to End Date)" class="w-full bg-gray-700 p-2 rounded-lg"><input type="number" name="eu_offeringSize" placeholder="Offering Size (€)" class="w-full bg-gray-700 p-2 rounded-lg"><input type="number" name="eu_pricePerToken" placeholder="Price Per Token (€)" class="w-full bg-gray-700 p-2 rounded-lg"><textarea name="eu_useOfProceeds" placeholder="Detailed Use of Proceeds..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-24"></textarea></div></div>
+                        <div id="eu-section-3" class="form-section"><h3 class="text-xl font-semibold mb-4">3. Technical & Legal Details</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><input type="text" name="eu_tokenName" placeholder="Token Name" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="eu_tokenTicker" placeholder="Token Ticker" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="eu_blockchain" placeholder="Blockchain Network (e.g., Ethereum)" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="eu_tokenStandard" placeholder="Token Standard (e.g., ERC-20)" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="eu_auditor" placeholder="Smart Contract Auditor (or 'Not Audited')" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="eu_kycProvider" placeholder="KYC/AML Provider" class="w-full bg-gray-700 p-2 rounded-lg"><textarea name="eu_economicRights" placeholder="Describe Economic Rights..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-20"></textarea><textarea name="eu_governanceRights" placeholder="Describe Governance Rights..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-20"></textarea><textarea name="eu_conflictOfInterest" placeholder="Disclose any Conflicts of Interest..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-20"></textarea></div></div>
+                        <div id="eu-section-4" class="form-section"><h3 class="text-xl font-semibold mb-4">4. Management Team</h3><div id="eu-management-team-container" class="space-y-4"></div><button type="button" onclick="addTeamMember('eu')" class="mt-4 text-indigo-400 hover:text-indigo-300 font-semibold">+ Add Team Member</button></div>
+                        <div id="eu-section-5" class="form-section"><h3 class="text-xl font-semibold mb-4">5. Market & Community Strategy</h3><div class="space-y-4"><textarea name="eu_targetAudience" placeholder="Describe your target audience..." class="w-full bg-gray-700 p-2 rounded-lg h-24"></textarea><textarea name="eu_communicationStrategy" placeholder="Describe your communication strategy..." class="w-full bg-gray-700 p-2 rounded-lg h-24"></textarea></div></div>
+                    </div>
+
+                    <!-- US Forms -->
+                    <div id="us-form-container" class="hidden">
+                         <div id="us-section-1" class="form-section"><h3 class="text-xl font-semibold mb-4">1. Project & Company Details</h3><div class="space-y-4"><input type="text" name="us_projectName" placeholder="Project Name" class="w-full bg-gray-700 p-2 rounded-lg"><textarea name="us_execSummary" placeholder="Executive Summary Introduction..." class="w-full bg-gray-700 p-2 rounded-lg h-24"></textarea><input type="text" name="us_companyName" placeholder="Company Full Legal Name" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="us_companyLegalForm" placeholder="Company Legal Form (e.g., Delaware LLC)" class="w-full bg-gray-700 p-2 rounded-lg"></div></div>
+                        <div id="us-section-2" class="form-section"><h3 class="text-xl font-semibold mb-4">2. Asset & Offering Details</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><input type="text" name="us_assetCounterparty" placeholder="Counterparty (e.g., State University)" class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg"><textarea name="us_revenueStreams" placeholder="Describe revenue streams..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-20"></textarea><input type="text" name="us_contractTerm" placeholder="Contract Term" class="w-full bg-gray-700 p-2 rounded-lg"><input type="number" name="us_offeringSize" placeholder="Offering Size ($)" class="w-full bg-gray-700 p-2 rounded-lg"><input type="number" name="us_pricePerToken" placeholder="Price Per Token ($)" class="w-full bg-gray-700 p-2 rounded-lg"><textarea name="us_useOfProceeds" placeholder="Detailed Use of Proceeds..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-24"></textarea></div></div>
+                        <div id="us-section-3" class="form-section"><h3 class="text-xl font-semibold mb-4">3. Technical & Legal Details</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><input type="text" name="us_tokenName" placeholder="Token Name" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="us_blockchain" placeholder="Blockchain Network (e.g., Ethereum)" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="us_tokenStandard" placeholder="Token Standard (e.g., ERC-20)" class="w-full bg-gray-700 p-2 rounded-lg"><input type="text" name="us_auditor" placeholder="Smart Contract Auditor (or 'Not Audited')" class="w-full bg-gray-700 p-2 rounded-lg"><textarea name="us_economicRights" placeholder="Describe Economic Rights..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-20"></textarea><textarea name="us_governanceRights" placeholder="Describe Governance Rights..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-20"></textarea><textarea name="us_conflictOfInterest" placeholder="Disclose any Conflicts of Interest..." class="md:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-20"></textarea></div></div>
+                        <div id="us-section-4" class="form-section"><h3 class="text-xl font-semibold mb-4">4. Management Team & Track Record</h3><div id="us-management-team-container" class="space-y-4"></div><button type="button" onclick="addTeamMember('us')" class="mt-4 text-indigo-400 hover:text-indigo-300 font-semibold">+ Add Team Member</button></div>
+                        <div id="us-section-5" class="form-section"><h3 class="text-xl font-semibold mb-4">5. Go-To-Market & Community Strategy</h3><div class="space-y-4"><textarea name="us_marketOpportunity" placeholder="Describe the market opportunity..." class="w-full bg-gray-700 p-2 rounded-lg h-24"></textarea><textarea name="us_marketingStrategy" placeholder="Describe your marketing strategy..." class="w-full bg-gray-700 p-2 rounded-lg h-24"></textarea></div></div>
+                    </div>
+                </form>
+
+                <!-- Navigation -->
+                <div class="mt-8 flex justify-between items-center">
+                    <button type="button" id="prev-btn" onclick="navigate(-1)" class="btn btn-gray opacity-50" disabled>Previous</button>
+                    <div>
+                        <button type="button" id="next-btn" onclick="navigate(1)" class="btn btn-indigo">Next</button>
+                        <button type="button" id="generate-btn" onclick="generateDocument()" class="btn btn-green hidden">Generate Document</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle } = docx;
+
+        let currentJurisdiction = '';
+        let currentSection = 1;
+        let totalSections = 0;
+        let sectionTitles = [];
+
+        const euSections = { count: 5, titles: ["Project", "Asset", "Technical", "Management", "GTM"] };
+        const usSections = { count: 5, titles: ["Project", "Asset", "Technical", "Management", "GTM"] };
+
+        function selectJurisdiction(type) {
+            currentJurisdiction = type;
+            document.getElementById('jurisdiction-selection').classList.add('hidden');
+            document.getElementById('generator-app').classList.remove('hidden');
+
+            if (type === 'eu') {
+                totalSections = euSections.count;
+                sectionTitles = euSections.titles;
+                document.getElementById('eu-form-container').classList.remove('hidden');
+                document.getElementById('eu-section-1').classList.add('active');
+                addTeamMember('eu');
+            } else {
+                totalSections = usSections.count;
+                sectionTitles = usSections.titles;
+                document.getElementById('us-form-container').classList.remove('hidden');
+                document.getElementById('us-section-1').classList.add('active');
+                addTeamMember('us');
+            }
+            updateStepIndicator();
+        }
+
+        function updateStepIndicator() {
+            const indicator = document.getElementById('step-indicator');
+            indicator.innerHTML = '';
+            for (let i = 1; i <= totalSections; i++) {
+                const isActive = i === currentSection;
+                const isCompleted = i < currentSection;
+                let stepClass = 'w-1/5 text-center py-2 border-b-4 ';
+                if (isActive) stepClass += 'border-indigo-500 text-white';
+                else if (isCompleted) stepClass += 'border-green-500 text-gray-300';
+                else stepClass += 'border-gray-700 text-gray-500';
+                indicator.innerHTML += `<div class="${stepClass}">${sectionTitles[i-1]}</div>`;
+            }
+        }
+
+        function navigate(direction) {
+            const newSection = currentSection + direction;
+            if (newSection < 1 || newSection > totalSections) return;
+            
+            document.getElementById(`${currentJurisdiction}-section-${currentSection}`).classList.remove('active');
+            currentSection = newSection;
+            document.getElementById(`${currentJurisdiction}-section-${currentSection}`).classList.add('active');
+
+            document.getElementById('prev-btn').disabled = currentSection === 1;
+            document.getElementById('prev-btn').style.opacity = currentSection === 1 ? '0.5' : '1';
+            document.getElementById('next-btn').style.display = currentSection === totalSections ? 'none' : 'inline-block';
+            document.getElementById('generate-btn').style.display = currentSection === totalSections ? 'inline-block' : 'none';
+            updateStepIndicator();
+        }
+        
+        function addTeamMember(prefix) {
+            const container = document.getElementById(`${prefix}-management-team-container`);
+            const memberDiv = document.createElement('div');
+            memberDiv.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border border-gray-700 rounded-lg';
+            memberDiv.innerHTML = `
+                <input type="text" name="${prefix}_memberName" placeholder="Full Name" class="w-full bg-gray-700 p-2 rounded-lg">
+                <input type="text" name="${prefix}_memberTitle" placeholder="Title (e.g., CEO)" class="w-full bg-gray-700 p-2 rounded-lg">
+                <textarea name="${prefix}_memberBio" placeholder="Brief Bio & Track Record" class="sm:col-span-2 w-full bg-gray-700 p-2 rounded-lg h-20"></textarea>
+            `;
+            container.appendChild(memberDiv);
+        }
+
+        function getFormData(prefix) {
+            const form = document.getElementById('whitepaper-form');
+            const formData = new FormData(form);
+            const data = {};
+            data.team = [];
+
+            for (let [key, value] of formData.entries()) {
+                if (key.startsWith(prefix)) {
+                    const cleanKey = key.replace(`${prefix}_`, '');
+                    if (cleanKey.startsWith('member')) {
+                         if (cleanKey === 'memberName') data.team.push({ name: value || "N/A" });
+                         else if (cleanKey === 'memberTitle') data.team[data.team.length - 1].title = value || "N/A";
+                         else if (cleanKey === 'memberBio') data.team[data.team.length - 1].bio = value || "N/A";
+                    } else {
+                        data[cleanKey] = value || "[Not Provided]";
+                    }
+                }
+            }
+            return data;
+        }
+
+        function generateDocument() {
+            const data = getFormData(currentJurisdiction);
+            let doc;
+            let fileName;
+
+            if (currentJurisdiction === 'eu') {
+                doc = createEUDocument(data);
+                fileName = `${data.projectName}_MiCA_Whitepaper.docx`;
+            } else {
+                doc = createUSDocument(data);
+                fileName = `${data.projectName}_PPM.docx`;
+            }
+
+            Packer.toBlob(doc).then(blob => {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        }
+        
+        const createH1 = (text) => new Paragraph({ text, heading: HeadingLevel.HEADING_1, spacing: { before: 400, after: 200 } });
+        const createH2 = (text) => new Paragraph({ text, heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 150 } });
+        const createH3 = (text) => new Paragraph({ text, heading: HeadingLevel.HEADING_3, spacing: { before: 200, after: 100 } });
+        const createP = (text) => new Paragraph({ text, spacing: { after: 100 } });
+        const createBoldP = (text) => new Paragraph({ children: [new TextRun({ text, bold: true })], spacing: { after: 100 } });
+        const createItalicP = (text) => new Paragraph({ children: [new TextRun({ text, italics: true })], spacing: { after: 200 } });
+
+        function createEUDocument(data) {
+            const children = [
+                createH1(`${data.projectName} Fan Token Whitepaper`),
+                createP(`Date: ${new Date().toLocaleDateString()}`),
+                createH2("MANDATORY LEGAL DISCLAIMERS"),
+                createBoldP("REGULATORY DISCLAIMER"),
+                createP(`This crypto-asset white paper has not been approved by any competent authority in any Member State of the European Union. The ${data.spvName}, as the offeror of the crypto-asset, is solely responsible for the content of this crypto-asset white paper.`),
+                createBoldP("MANAGEMENT RESPONSIBILITY STATEMENT"),
+                createP(`The management of ${data.spvName} confirms that this whitepaper complies with the requirements of the EU Markets in Crypto-Assets Regulation (MiCA), and that, to the best of their knowledge, the information herein is fair, clear and not misleading, with no omissions likely to affect its import.`),
+                createBoldP("INVESTOR RISK WARNING"),
+                createP(`Warning: Purchasing ${data.tokenName} tokens involves significant risks. You could lose your entire investment. The value of the tokens may decrease or fall to zero. The tokens may not be easily tradable or may lack liquidity. This crypto-asset is not covered by the investor compensation or deposit guarantee schemes established in the European Union. Do not invest unless you fully understand and are prepared to bear these risks.`),
+                createBoldP("INVESTOR RIGHT OF WITHDRAWAL"),
+                createP(`Retail investors have the right to withdraw their offer to purchase ${data.tokenName} tokens within 14 calendar days of their purchase, without any fee and without giving any reason.`),
+
+                createH2("1. Executive Summary"),
+                createP(data.execSummary),
+                createBoldP("Key Offer Terms:"),
+                createP(`- Total Tokens Offered: ${Number(data.offeringSize) / Number(data.pricePerToken) || 0}\n- Price Per Token: €${data.pricePerToken}\n- Target Raise Amount: €${data.offeringSize}\n- Offering Period: ${data.offeringPeriod}\n- Token Represents: ${data.economicRights}`),
+                
+                createH2("2. The Offeror and Key Partners"),
+                createP(`The Issuer is ${data.spvName}, an SPV established in Luxembourg, operating under the umbrella of the Vigentis Digital Assets Private Placement Memorandum. Key service providers include Qrescendo (Banking) and Creatrust Lux (Fund Services & Reporting).`),
+                createH3("Management Team"),
+                ...(data.team || []).flatMap(member => [
+                   createBoldP(`${member.name}, ${member.title}`),
+                   createP(member.bio)
+                ]),
+
+                createH2("3. The Project"),
+                createP(`The underlying asset is a contractual right to a future revenue stream from ${data.assetCounterparty}. The revenue streams include: ${data.revenueStreams}. The contract term is: ${data.contractTerm}.`),
+                createBoldP("Use of Proceeds:"),
+                createP(data.useOfProceeds),
+                createBoldP("Project Roadmap:"),
+                createP(data.roadmap),
+                
+                createH2(`4. The Crypto-Asset: ${data.tokenName} Details`),
+                createP(`- Token Name & Ticker: ${data.tokenName} (${data.tokenTicker})\n- Blockchain Network: ${data.blockchain}\n- Token Standard: ${data.tokenStandard}\n- Total Supply: A fixed total supply of ${Number(data.offeringSize) / Number(data.pricePerToken) || 0} tokens will be minted.\n- Audit Status: ${data.auditor}`),
+
+                createH2("5. Rights & Obligations of Token Holders"),
+                createBoldP("Economic Rights:"),
+                createP(data.economicRights),
+                createBoldP("Governance Rights:"),
+                createP(data.governanceRights),
+
+                createH2("6. Terms of the Public Offering"),
+                createP(`The offering of ${data.tokenName} tokens will be conducted from ${data.offeringPeriod} with a target raise of €${data.offeringSize} at a price of €${data.pricePerToken} per token.`),
+
+                createH2("7. Technology & Security"),
+                createP(`The project utilizes the ${data.blockchain} blockchain and smart contracts audited by ${data.auditor} to ensure security and transparency. All participants will undergo KYC/AML verification via our provider, ${data.kycProvider}.`),
+
+                createH2("8. Sustainability & Environmental Impact"),
+                createP("The token operates on a Proof-of-Stake network, which is highly energy-efficient with a minimal environmental impact."),
+
+                createH2("9. Risk Factors"),
+                createBoldP("Risk of Total Loss of Investment: The value of your tokens can go to zero."),
+                createBoldP("Performance Risk:"),
+                createP("The team's on-field performance can significantly impact revenue. A poor season could lead to lower ticket and merchandise sales, reducing distributions to token holders."),
+                createBoldP("Key Person Risk:"),
+                createP("The departure of a star player or popular coach could negatively affect fan engagement and merchandise sales."),
+                createBoldP("Liquidity Risk:"),
+                createP("There is no guarantee that you will be able to sell your tokens quickly or at a reasonable price."),
+                createBoldP("Contract Risk:"),
+                createP(`The revenue-sharing agreement has a fixed term of ${data.contractTerm}. At the end of the term, the tokens will no longer generate revenue and may become worthless.`),
+                createBoldP("Conflict of Interest:"),
+                createP(data.conflictOfInterest),
+                createBoldP("Regulatory and Technology Risks are also significant."),
+
+                createH2("10. Legal & Regulatory Information"),
+                createP("This offering is governed by the laws of Luxembourg. This whitepaper has been prepared in accordance with MiCA and a formal declaration will be filed with the CSSF."),
+
+                createH2("11. Market & Community Strategy (Go-To-Market)"),
+                createP(`Our target audience is the global community of ${data.assetCounterparty} supporters, including: ${data.targetAudience}.`),
+                createP(`Our communication strategy will focus on: ${data.communicationStrategy}.`),
+                
+                createH2("12. Summary and Conclusion"),
+                createP(`This whitepaper has provided a comprehensive overview of the ${data.projectName} token offering. Prospective participants are urged to review this document in its entirety.`),
+
+                createItalicP("Disclaimer: This document was generated by a template tool. While it is structured for compliance, it is not a substitute for legal advice. Each project should have its final document reviewed by qualified legal counsel to ensure it is complete and accurate for its specific circumstances.")
+            ];
+            return new Document({ sections: [{ children }] });
+        }
+
+        function createUSDocument(data) {
+             const children = [
+                createH1("CONFIDENTIAL OFFERING MEMORANDUM"),
+                createH2(data.projectName),
+                createP(`Date: ${new Date().toLocaleDateString()}`),
+                createH2("MANDATORY SECURITIES LEGENDS"),
+                createP("THE SECURITIES DESCRIBED HEREIN HAVE NOT BEEN REGISTERED UNDER THE U.S. SECURITIES ACT OF 1933, AS AMENDED (THE “SECURITIES ACT”), OR ANY STATE SECURITIES LAWS..."),
+                createP("THESE SECURITIES ARE “RESTRICTED SECURITIES” AND MAY NOT BE OFFERED, SOLD, OR TRANSFERRED IN THE UNITED STATES ABSENT REGISTRATION OR AN APPLICABLE EXEMPTION... A HOLDING PERIOD OF AT LEAST ONE YEAR IS GENERALLY REQUIRED FOR U.S. INVESTORS."),
+                createP("NEITHER THE U.S. SECURITIES AND EXCHANGE COMMISSION (SEC) NOR ANY STATE SECURITIES COMMISSION HAS APPROVED OR DISAPPROVED OF THESE SECURITIES..."),
+                createP("THIS OFFERING IS AVAILABLE ONLY TO “ACCREDITED INVESTORS” AS DEFINED IN REGULATION D UNDER THE SECURITIES ACT."),
+                createBoldP("FORWARD-LOOKING STATEMENTS"),
+                createP("This document contains forward-looking statements..."),
+
+                createH2("1. Executive Summary & Offering Terms"),
+                createP(data.execSummary),
+                createBoldP("Offering Summary:"),
+                createP(`- Issuer: ${data.companyName}\n- Offering Size: $${data.offeringSize}\n- Price Per Token: $${data.pricePerToken}`),
+
+                createH2("2. The Company & Management Team"),
+                createH3("Management Team"),
+                ...(data.team || []).flatMap(member => [
+                   createBoldP(`${member.name}, ${member.title}`),
+                   createP(member.bio)
+                ]),
+                createH3("Conflicts of Interest"),
+                createP(data.conflictOfInterest),
+
+                createH2("3. The Asset & Business Plan"),
+                createP(`The underlying asset is a contractual right to a future revenue stream from ${data.assetCounterparty}. The revenue streams include: ${data.revenueStreams}. The contract term is: ${data.contractTerm}.`),
+                createBoldP("Use of Proceeds:"),
+                createP(data.useOfProceeds),
+                
+                createH2("4. Terms of the Security Token"),
+                createP(`The ${data.tokenName} token is an investment contract representing a proportional share of the Company's right to the revenue stream. It is a security under U.S. law.`),
+                createBoldP("Economic Rights:"),
+                createP(data.economicRights),
+                createBoldP("Governance Rights:"),
+                createP(data.governanceRights),
+
+                createH2("6. Risk Factors"),
+                createP("This investment involves a high degree of risk. You should carefully consider the following risks before investing."),
+                createBoldP("Illiquidity and Transfer Restrictions:"),
+                createP("You may not be able to sell your tokens for at least a year, and there is no guarantee of a secondary market thereafter."),
+                createBoldP("Regulatory Uncertainty:"),
+                createP("The SEC's position on digital assets is still evolving and could adversely affect the project."),
+                createBoldP("Counterparty Risk:"),
+                createP(`The ${data.assetCounterparty} could fail to generate the expected revenue or could default on its contractual obligations.`),
+                createBoldP("Performance Risk:"),
+                createP("Poor on-field results, scandals, or injuries to key athletes can directly and negatively impact revenues."),
+
+                createH2("7. Go-To-Market & Community Strategy"),
+                createP(`Market Opportunity: ${data.marketOpportunity}`),
+                createP(`Marketing and Distribution Strategy: ${data.marketingStrategy}`),
+                
+                createH2("8. Legal & Tax Considerations"),
+                createP("This offering is being conducted in reliance on the exemption from registration provided by Rule 506(c) of Regulation D. The Company is not required to file ongoing reports with the SEC. The Company is likely to be considered a Passive Foreign Investment Company (PFIC), which may have adverse tax consequences for U.S. investors. You are strongly urged to consult your tax advisor."),
+
+                createH2("9. Summary and Conclusion"),
+                createP(`This Offering Memorandum has provided a comprehensive overview of the ${data.projectName} security token offering. This investment is speculative and suitable only for accredited investors.`),
+                
+                createItalicP("Disclaimer: This document was generated by a template tool. While it is structured for compliance, it is not a substitute for legal advice. Each project should have its final document reviewed by qualified legal counsel to ensure it is complete and accurate for its specific circumstances.")
+            ];
+            return new Document({ sections: [{ children }] });
+        }
+
+    </script>
+</body>
+</html>
